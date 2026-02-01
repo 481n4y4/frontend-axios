@@ -1,50 +1,53 @@
 import axios from "axios";
 
-const api = axios.create({
-  baseURL: "http://127.0.0.1:8000/api",
-  timeout: 10000,
-  headers: {
-    Accept: "application/json",
-    "Content-Type": "application/json",
-  },
-});
+const API_URL = "http://localhost:8000/api";
 
-api.interceptors.request.use(
-  (config) => {
-    const token = localStorage.getItem("token");
+// AUTH
+export async function register(name, email, password) {
+  const res = await axios.post(`${API_URL}/register`, { name, email, password });
+  return res.data;
+}
 
-    if (token) {
-      config.headers.Authorization = `Bearer ${token}`;
-    }
+export async function login(email, password) {
+  const res = await axios.post(`${API_URL}/login`, { email, password });
+  return res.data;
+}
 
-    return config;
-  },
-  (error) => Promise.reject(error),
-);
+// PRODUCTS
+export async function getProducts() {
+  const res = await axios.get(`${API_URL}/products`);
+  return res.data;
+}
 
-api.interceptors.response.use(
-    (response) => response,
-    (error) => {
-        if(error.response) {
-            const status = error.response.status
+export async function create(data) {
+  const token = localStorage.getItem("token");
+  const res = await axios.post(`${API_URL}/products`, data, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  return res.data;
+}
 
-            if(status === 401) {
-                localStorage.removeItem('token')
-                alert("session habis, silahkan login ulang")
-                window.location.href = '/'
-            }
+export async function update(id, data) {  // <-- nama sesuai pemanggilan React
+  const token = localStorage.getItem("token");
+  const res = await axios.put(`${API_URL}/products/${id}`, data, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  return res.data;
+}
 
-            if (status === 403) {
-                alert('akses ditolak')
-            }
+export async function destroy(id) {  // <-- nama sesuai pemanggilan React
+  const token = localStorage.getItem("token");
+  const res = await axios.delete(`${API_URL}/products/${id}`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  return res.data;
+}
 
-            if (status === 500) {
-                alert('Terjadi kesalahan pada server')
-            }
-        }
-
-        return Promise.reject(error)
-    }
-)
-
-export default api
+// SEND EMAIL
+export async function sendEmail(data) {
+  const token = localStorage.getItem("token");
+  const res = await axios.post(`${API_URL}/send-email`, data, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  return res.data;
+}
