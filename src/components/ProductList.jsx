@@ -1,23 +1,4 @@
-import { useEffect, useState } from "react";
-import { getProducts, destroy } from "../api/api";
-
-export default function ProductList() {
-  const [products, setProducts] = useState([]);
-
-  useEffect(() => {
-    loadData();
-  }, []);
-
-  const loadData = async () => {
-    const data = await getProducts();
-    setProducts(data);
-  };
-
-  const handleDelete = async (id) => {
-    await destroy(id);
-    loadData();
-  };
-
+export default function ProductList({ products, onDelete, onDetail }) {
   return (
     <div>
       <h3 className="font-semibold mb-2">Daftar Produk</h3>
@@ -26,19 +7,29 @@ export default function ProductList() {
         <thead className="bg-gray-100">
           <tr>
             <th className="border p-2">Nama</th>
+            <th className="border p-2">Deskripsi</th>
+            <th className="border p-2">Stok</th>
             <th className="border p-2">Harga</th>
             <th className="border p-2">Aksi</th>
           </tr>
         </thead>
         <tbody>
           {products.map((p) => (
-            <tr key={p.id}>
-              <td className="border p-2">{p.name}</td>
-              <td className="border p-2">{p.price}</td>
-              <td className="border p-2 text-center">
+            <tr key={p.id_barang} className="border">
+              <td className="border p-2">{p.nama_barang}</td>
+              <td className="border p-2">{p.deskripsi}</td>
+              <td className="border p-2">{p.stok}</td>
+              <td className="border p-2">{p.harga}</td>
+              <td className="border p-2 text-center flex gap-1">
                 <button
-                  onClick={() => handleDelete(p.id)}
-                  className="bg-red-500 text-white px-3 py-1 rounded hover:bg-red-600"
+                  onClick={() => onDetail(p.id_barang)}
+                  className="bg-blue-500 text-white px-3 py-1 rounded"
+                >
+                  Detail
+                </button>
+                <button
+                  onClick={() => onDelete(p.id_barang)}
+                  className="bg-red-500 text-white px-3 py-1 rounded"
                 >
                   Hapus
                 </button>
